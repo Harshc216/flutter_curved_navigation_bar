@@ -12,11 +12,12 @@ class NavigationItemWidget extends StatelessWidget {
     required this.selected,
     this.scale = 1.0,
     this.opacity = 1.0,
+    this.hideLabel = false,
     this.onTap,
   });
 
   /// Navigation item.
-  final NavigationItem item;
+  final CurvedNavigationBarItem item;
 
   /// Whether this item is selected.
   final bool selected;
@@ -27,18 +28,35 @@ class NavigationItemWidget extends StatelessWidget {
   /// Fade animation value.
   final double opacity;
 
+  /// Whether to hide the label.
+  final bool hideLabel;
+
   /// Tap callback.
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final Color iconColor = selected
-        ? item.activeColor
+        ? (item.activeIconColor ?? item.activeColor)
         : item.iconColor;
 
-    final IconData icon = selected
-        ? (item.activeIcon ?? item.icon)
-        : item.icon;
+    final Widget iconWidget = IconTheme.merge(
+      data: IconThemeData(
+        color: iconColor,
+        size: NavigationConstants.iconSize,
+      ),
+      child: item.child,
+    );
+
+    final TextStyle defaultTextStyle = TextStyle(
+      fontSize: NavigationConstants.labelSize,
+      fontWeight: FontWeight.w600,
+      color: selected ? item.activeColor : item.iconColor,
+    );
+
+    final TextStyle textStyle = item.labelStyle != null
+        ? defaultTextStyle.merge(item.labelStyle)
+        : defaultTextStyle;
 
     return InkWell(
       onTap: onTap,
@@ -50,45 +68,19 @@ class NavigationItemWidget extends StatelessWidget {
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
-            AnimatedOpacity(
+            Opacity(
               opacity: opacity,
-              duration: NavigationConstants.animationDuration,
-              child: AnimatedScale(
+              child: Transform.scale(
                 scale: scale,
-                duration: NavigationConstants.animationDuration,
-                curve: NavigationConstants.animationCurve,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? item.activeColor.withValues(alpha: 0.12)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Icon(
-                        icon,
-                        color: iconColor,
-                        size: NavigationConstants.iconSize,
-                      ),
-                    ),
-                    if (item.label != null) ...[
+                    iconWidget,
+                    if (item.label != null && (!hideLabel || opacity > 0.5)) ...[
                       const SizedBox(height: 4),
                       Text(
                         item.label!,
-                        style: TextStyle(
-                          fontSize:
-                          NavigationConstants.labelSize,
-                          fontWeight: FontWeight.w600,
-                          color: selected
-                              ? item.activeColor
-                              : item.iconColor,
-                        ),
+                        style: textStyle,
                       ),
                     ],
                   ],
@@ -100,7 +92,10 @@ class NavigationItemWidget extends StatelessWidget {
               Positioned(
                 top: 10,
                 right: 22,
-                child: item.badge!,
+                child: Opacity(
+                  opacity: opacity,
+                  child: item.badge!,
+                ),
               ),
           ],
         ),

@@ -61,14 +61,39 @@ void main() {
       final item = NavigationItem(
         icon: Icons.home,
         label: 'Home',
+        circleColor: Colors.blue,
+        circleIconColor: Colors.white,
+        activeIconColor: Colors.red,
       );
 
       final updated = item.copyWith(
         label: 'Dashboard',
+        circleColor: Colors.green,
       );
 
       expect(updated.label, 'Dashboard');
       expect(updated.icon, Icons.home);
+      expect(updated.circleColor, Colors.green);
+      expect(updated.circleIconColor, Colors.white);
+      expect(updated.activeIconColor, Colors.red);
+    });
+
+    test('equality checks', () {
+      final item1 = NavigationItem(
+        icon: Icons.home,
+        circleColor: Colors.blue,
+      );
+      final item2 = NavigationItem(
+        icon: Icons.home,
+        circleColor: Colors.blue,
+      );
+      final item3 = NavigationItem(
+        icon: Icons.home,
+        circleColor: Colors.red,
+      );
+
+      expect(item1, equals(item2));
+      expect(item1, isNot(equals(item3)));
     });
   });
 }

@@ -5,6 +5,7 @@ class CurvedNavigationPainter extends CustomPainter {
   /// Creates a curved navigation painter.
   const CurvedNavigationPainter({
     required this.backgroundColor,
+    required this.color,
     required this.shadowColor,
     required this.elevation,
     required this.cornerRadius,
@@ -12,8 +13,11 @@ class CurvedNavigationPainter extends CustomPainter {
     required this.pos,
   });
 
-  /// Background color of the navigation bar.
+  /// Background color of the region behind the navigation bar.
   final Color backgroundColor;
+
+  /// Color of the navigation bar itself.
+  final Color color;
 
   /// Shadow color.
   final Color shadowColor;
@@ -32,8 +36,15 @@ class CurvedNavigationPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (backgroundColor != Colors.transparent) {
+      final bgPaint = Paint()
+        ..color = backgroundColor
+        ..style = PaintingStyle.fill;
+      canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
+    }
+
     final paint = Paint()
-      ..color = backgroundColor
+      ..color = color
       ..style = PaintingStyle.fill;
 
     final shadowPath = _buildPath(size);
@@ -116,6 +127,7 @@ class CurvedNavigationPainter extends CustomPainter {
     covariant CurvedNavigationPainter oldDelegate,
   ) {
     return oldDelegate.backgroundColor != backgroundColor ||
+        oldDelegate.color != color ||
         oldDelegate.shadowColor != shadowColor ||
         oldDelegate.elevation != elevation ||
         oldDelegate.cornerRadius != cornerRadius ||

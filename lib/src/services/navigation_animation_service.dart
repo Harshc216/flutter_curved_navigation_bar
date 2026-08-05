@@ -7,15 +7,17 @@ class NavigationAnimationService {
   /// Creates a navigation animation service.
   NavigationAnimationService({
     required TickerProvider vsync,
+    required Duration duration,
+    required Curve curve,
   }) {
     controller = AnimationController(
       vsync: vsync,
-      duration: NavigationConstants.animationDuration,
+      duration: duration,
     );
 
     animation = CurvedAnimation(
       parent: controller,
-      curve: NavigationConstants.animationCurve,
+      curve: curve,
     );
 
     scaleAnimation = Tween<double>(
@@ -32,6 +34,22 @@ class NavigationAnimationService {
       begin: 0.6,
       end: 1.0,
     ).animate(animation);
+
+    iconScaleAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: controller,
+      curve: const Interval(0.3, 1.0, curve: Curves.easeOut),
+    ));
+
+    iconOpacityAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: controller,
+      curve: const Interval(0.3, 1.0, curve: Curves.easeOut),
+    ));
   }
 
   /// Main animation controller.
@@ -48,6 +66,12 @@ class NavigationAnimationService {
 
   /// Fade animation.
   late final Animation<double> fadeAnimation;
+
+  /// Icon scale animation inside sliding circle.
+  late final Animation<double> iconScaleAnimation;
+
+  /// Icon opacity animation inside sliding circle.
+  late final Animation<double> iconOpacityAnimation;
 
   /// Plays the forward animation.
   Future<void> forward() {
