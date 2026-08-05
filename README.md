@@ -11,7 +11,7 @@
 ## 📷 Preview
 
 <p align="center">
-  <img src="assets/curved_navigation_bar.png" alt="Curved Navigation Bar Preview" width="450"/>
+  <img src="assets/curved_nav_bar.gif" alt="Curved Navigation Bar Preview" width="320"/>
 </p>
 
 *A premium bottom navigation bar featuring dynamic S-curve notch transitions, rounded top edges, standalone text labels, and independent circle floating offsets.*
